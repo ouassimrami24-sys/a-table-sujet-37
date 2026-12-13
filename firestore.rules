@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function kitchen() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'password'
+        && exists(/databases/$(database)/documents/kitchenStaff/$(request.auth.uid));
+    }
+
+    function validQuantity(items, key) {
+      return !(key in items) || (items[key] is int && items[key] >= 1 && items[key] <= 20);
+    }
+
+    function validOrder(order) {
+      return order.keys().hasAll(['table', 'items', 'customerId', 'status', 'createdAt'])
+        && order.keys().hasOnly(['table', 'items', 'customerId', 'status', 'createdAt'])
+        && order.table is int && order.table >= 1 && order.table <= 12
+        && order.customerId == request.auth.uid
+        && order.createdAt == request.time && order.status == 'received'
+        && order.items is map && order.items.size() > 0
+        && order.items.keys().hasOnly([
+          'tajine', 'kefta', 'salade', 'the',
+          'tajine_boeuf', 'tajine_legumes', 'sandwich_poulet', 'sandwich_legumes',
+          'salade_poulet', 'salade_boeuf', 'harira', 'couscous',
+          'pastilla', 'jus_orange', 'citronnade', 'cafe',
+        ])
+        && validQuantity(order.items, 'tajine') && validQuantity(order.items, 'kefta')
+        && validQuantity(order.items, 'salade') && validQuantity(order.items, 'the')
+        && validQuantity(order.items, 'tajine_boeuf') && validQuantity(order.items, 'tajine_legumes')
+        && validQuantity(order.items, 'sandwich_poulet') && validQuantity(order.items, 'sandwich_legumes')
+        && validQuantity(order.items, 'salade_poulet') && validQuantity(order.items, 'salade_boeuf')
+        && validQuantity(order.items, 'harira') && validQuantity(order.items, 'couscous')
+        && validQuantity(order.items, 'pastilla') && validQuantity(order.items, 'jus_orange')
+        && validQuantity(order.items, 'citronnade') && validQuantity(order.items, 'cafe');
+    }
+
+    match /kitchenStaff/{userId} {
+      allow get: if request.auth != null
+        && request.auth.uid == userId
+        && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+
+    match /orders/{orderId} {
+      allow read: if request.auth != null
+        && (resource.data.customerId == request.auth.uid || kitchen());
+      allow create: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'anonymous'
+        && validOrder(request.resource.data);
+      allow update: if kitchen()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && ((resource.data.status == 'received' && request.resource.data.status == 'preparing')
+         || (resource.data.status == 'preparing' && request.resource.data.status == 'ready')
+         || (resource.data.status == 'ready' && request.resource.data.status == 'served'));
+    }
+  }
+}
