@@ -94,19 +94,3 @@ et vérifier qu'un second client ne voit pas la commande du premier.
 
 ## Dépôt du sujet 37
 
-Le dépôt du binôme doit inclure le code complet et être partagé avec l’enseignant.
-Indiquer dans le rapport l’aide de ChatGPT et la contribution réelle de chaque membre.
-Avant l’envoi, compléter les vérifications Android et Firebase sur deux appareils.
-
-| Exigence | Écran ou fichier | Vérification |
-| --- | --- | --- |
-| Scan de table | Carte → Scanner le QR (`scan_page.dart`) | Test de validation du texte du QR. Scanner un QR valide et un QR inconnu sur Android, puis tester un refus caméra. |
-| Commande | Carte → Voir le panier | Test du total, de la confirmation et de l’envoi en mode démo. Tester la conservation du panier après un refus Firestore. |
-| Cuisine | Connexion → Cuisine (`orders_page.dart`) | Tester un compte autorisé et un compte sans document `kitchenStaff`. Vérifier un changement de statut sur deux appareils. |
-| Suivi | Mes commandes (`orders_page.dart`) | Test des statuts en démo. Vérifier la synchronisation Firebase, la réouverture de l’app et l’isolation entre deux clients sur Android. |
-| Code et historique | Dossiers `lib/` et dépôt du binôme | Confirmer les contributions et les 15 commits significatifs dans le dépôt partagé. |
-| Dépôt final | README, APK, rapport, vidéo et support | Mettre à jour le rapport et les captures après le test réel, puis préparer le dépôt avant le 01/01/2027 à 00h00. |
-
-Pour les tests sur appareils, relever le modèle, la version Android et le
-résultat observé pour chaque scénario. Vérifier auprès du binôme les traces
-des jalons J3, J4 et J5 avant de les mentionner dans le rapport.
